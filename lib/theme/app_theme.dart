@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tema escuro do mockup: fundo quase preto azulado, cards um pouco
 /// mais claros e acento azul-ciano.
