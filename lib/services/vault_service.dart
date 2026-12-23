@@ -11,7 +11,7 @@ import '../models/api_key_entry.dart';
 ///
 /// Nada sai do aparelho: não há rede, conta ou sincronização.
 class VaultService {
-  VaultService([FlutterSecureStorage? storage])
+  const VaultService([FlutterSecureStorage? storage])
       : _storage = storage ??
             const FlutterSecureStorage(
               aOptions: AndroidOptions(encryptedSharedPreferences: true),

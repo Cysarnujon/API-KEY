@@ -34,7 +34,7 @@ class _VaultGate extends StatefulWidget {
 }
 
 class _VaultGateState extends State<_VaultGate> {
-  final VaultService _vault = VaultService();
+  final VaultService _vault = const VaultService();
   bool _unlocked = false;
 
   @override

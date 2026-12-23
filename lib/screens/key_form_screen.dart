@@ -75,7 +75,9 @@ class _KeyFormScreenState extends State<KeyFormScreen> {
       firstDate: DateTime(now.year - 1),
       lastDate: DateTime(now.year + 20),
     );
-    if (picked != null) setState(() => _expiresAt = picked);
+    if (picked != null && mounted) {
+      setState(() => _expiresAt = picked);
+    }
   }
 
   void _save() {
@@ -114,7 +116,8 @@ class _KeyFormScreenState extends State<KeyFormScreen> {
             padding: const EdgeInsets.all(20),
             children: [
               DropdownButtonFormField<ProviderTemplate>(
-                value: _template,
+                key: ValueKey<ProviderTemplate?>(_template),
+                initialValue: _template,
                 decoration: const InputDecoration(
                   labelText: 'Modelo de provedor (opcional)',
                 ),
@@ -188,7 +191,8 @@ class _KeyFormScreenState extends State<KeyFormScreen> {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
-                value: _category,
+                key: ValueKey<String>(_category),
+                initialValue: _category,
                 decoration: const InputDecoration(labelText: 'Categoria'),
                 dropdownColor: AppColors.surfaceVariant,
                 items: kCategories

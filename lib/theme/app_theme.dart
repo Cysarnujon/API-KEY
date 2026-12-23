@@ -27,10 +27,9 @@ ThemeData buildAppTheme() {
   );
 
   return ThemeData(
-    useMaterial3: true,
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.background,
-    appBarTheme: const AppBarTheme(
+    appBarTheme: const AppBarThemeData(
       backgroundColor: AppColors.background,
       foregroundColor: AppColors.textPrimary,
       elevation: 0,
@@ -43,7 +42,7 @@ ThemeData buildAppTheme() {
         side: const BorderSide(color: AppColors.border),
       ),
     ),
-    inputDecorationTheme: InputDecorationTheme(
+    inputDecorationTheme: InputDecorationThemeData(
       filled: true,
       fillColor: AppColors.surface,
       hintStyle: const TextStyle(color: AppColors.textSecondary),
