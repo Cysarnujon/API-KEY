@@ -32,8 +32,8 @@ busca de provedores, contador de chaves e barra inferior
 - **Aba Security**: bloquear agora, trocar PIN e apagar todas as
   chaves (confirmação forte, digitando `APAGAR`).
 - **Aba Cloud**: informativa — sincronização ainda não ativa.
-- **Aba Settings**: informações do app, tema escuro e explicação do
-  cofre local.
+- **Aba Settings**: informações do app, tema escuro, explicação do
+  cofre local e **verificação de atualização** por dentro do app.
 
 ## Como a tela se parece
 
@@ -53,9 +53,11 @@ busca de provedores, contador de chaves e barra inferior
   que no Android usa o **Android Keystore** (criptografia do sistema).
 - O PIN nunca é salvo em texto puro: só **hash SHA-256 com salt**
   aleatório, também no armazenamento seguro.
-- Nada é enviado para a internet, para este repositório ou para
-  qualquer servidor. O código não contém nenhuma chave real nem de
-  exemplo.
+- Nenhuma chave é enviada para a internet, para este repositório
+  ou para qualquer servidor. O código não contém nenhuma chave
+  real nem de exemplo. O único acesso à rede é a verificação de
+  atualização, que só **lê** o `version.json` público do GitHub
+  quando você toca em "Verificar atualização".
 - Apagar o app ou os dados dele apaga o cofre junto. Guarde uma
   cópia das chaves importantes em outro local seguro.
 - Excluir uma chave aqui **não** a revoga no provedor — revogue no
@@ -105,6 +107,37 @@ publica como **artifact** (`api-key-manager-apk`) na aba Actions.
 > e configure `signingConfig` em `android/app/build.gradle.kts` —
 > nunca versione a keystore nem as senhas (já estão no `.gitignore`).
 
+## Atualizações
+
+O app se atualiza por dentro: em **Settings → Atualizações →
+Verificar atualização**, ele consulta o arquivo
+[`version.json`](version.json) na raiz deste repositório e, se
+houver versão mais nova, mostra as novidades e abre o download do
+APK mais recente. É só instalar por cima — o cofre e as chaves
+continuam intactos.
+
+Para isso funcionar de ponta a ponta, o workflow precisa de duas
+coisas (já preparadas no `build.yml` atualizado):
+
+1. **versionCode sempre crescente** — o build usa
+   `--build-number` derivado do número da execução do Actions.
+   Sem isso, todo APK sai com o mesmo versionCode e o Android não
+   reconhece a instalação como atualização.
+2. **Release do GitHub com o APK** — cada push na `main` publica
+   uma Release com `app-release.apk` anexado, que é o endereço que
+   o `version.json` aponta
+   (`releases/latest/download/app-release.apk`).
+
+> ⚠️ **Passo manual pendente:** a integração do GitHub não consegue
+> enviar arquivos de workflow, então o `build.yml` atualizado
+> precisa ser colado manualmente em `.github/workflows/build.yml`
+> (substituindo o atual). Sem isso, o app até verifica a versão,
+> mas o link de download da Release ainda não existe.
+
+Ao lançar uma versão nova, atualize juntos: `version:` no
+`pubspec.yaml`, as constantes `kAppVersion`/`kAppBuild` em
+`lib/services/update_service.dart` e o `version.json`.
+
 ## Estrutura do projeto
 
 ```
@@ -116,6 +149,7 @@ lib/
     provider_template.dart   # modelos de provedores conhecidos
   services/
     vault_service.dart       # cofre: secure storage + PIN (hash/salt)
+    update_service.dart      # versão atual + checagem de atualização
   screens/
     lock_screen.dart         # definir/desbloquear PIN
     home_screen.dart         # barra inferior + aba Keys
@@ -127,6 +161,8 @@ lib/
     key_card.dart            # card de uma chave
 test/
   api_key_entry_test.dart    # máscara, expiração, JSON, templates
+  update_service_test.dart   # comparação de versões/manifesto
+version.json                 # manifesto consultado pelo app
 android/                     # scaffold Android (applicationId
                              # com.cysarnujon.api_key_manager)
 .github/workflows/build.yml  # CI: analyze + test + APK
